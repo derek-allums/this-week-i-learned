@@ -36,6 +36,7 @@ Here are the links to my various Stack Exchange profiles and some questions that
   - [How should I think about very ample sheaves?](https://math.stackexchange.com/questions/315273/how-should-i-think-about-very-ample-sheaves)
   - [Which definition of dimension came first?](https://math.stackexchange.com/questions/204901/which-definition-of-dimension-came-first)
   - [Does there exist a category in which there are no products or coproducts for reasons other than the category is too small?](https://math.stackexchange.com/questions/282744/does-there-exist-a-category-in-which-there-are-no-products-or-coproducts-for-rea)
+- [MathOverflow](https://mathoverflow.net/users/24268/derek-allums)
 
 ## Other
 
