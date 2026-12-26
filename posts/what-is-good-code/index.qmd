@@ -1,0 +1,15 @@
+---
+title: 'What does it mean for code to be "good" anymore?'
+author: "Derek Allums"
+categories: [software-engineering]
+date: "2026-12-26"
+format:
+  html:
+    code-fold: false
+    toc: true
+    toc-depth: 3
+    theme: cosmo
+jupyter: python3
+---
+
+## Introduction
