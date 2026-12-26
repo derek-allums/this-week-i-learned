@@ -22,6 +22,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -164,6 +199,61 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<p>What does it mean for code to be <em>good</em> anymore?</p>
+<p>This is a question I’ve been asking myself lately and I don’t have a great answer. We’ve gone from “I use AI to help me write boilerplate sometimes” to “not only do I not write code, but I barely read it anymore either” in maybe 2 years, which leaves little time for real reflection, just keeping up.</p>
+<p>Right now, there is still a huge contingent of people (myself included) hanging on, perhaps stupidly, to the idea that “well, we still need to read the code the LLM produces”. But one day I had a thought and took the devil’s advocate position: why?</p>
+<p>This wasn’t born out of laziness or a desire to be contrarian. I really just noticed that:</p>
+<ol type="a">
+<li><p>the amount of code we now have to read is astonishing and it is pretty much impossible to create and maintain a mental model of everything like we used to if we want to keep the pace given to us by LLMs (by this I mean, we <em>could</em> do this, but it would sort of defeat the purpose because it creates a massive human bottleneck, so why write with LLMs in the first place?)</p></li>
+<li><p>and more importantly, it’s not even clear to me <em>why</em> I am objecting to certain things in reviews like I would before.</p></li>
+</ol>
+<p>This last part is the main point.</p>
+<p>Let’s say you’re reviewing a massive PR and come across this code snippet:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> process_order(order, inventory, discounts):</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> order[<span class="st">"items"</span>]:</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>        total <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> item <span class="kw">in</span> order[<span class="st">"items"</span>]:</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> item[<span class="st">"sku"</span>] <span class="kw">in</span> inventory:</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> inventory[item[<span class="st">"sku"</span>]] <span class="op">&gt;=</span> item[<span class="st">"quantity"</span>]:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>                    inventory[item[<span class="st">"sku"</span>]] <span class="op">-=</span> item[<span class="st">"quantity"</span>]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>                    price <span class="op">=</span> item[<span class="st">"price"</span>] <span class="op">*</span> item[<span class="st">"quantity"</span>]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>                    <span class="cf">if</span> order[<span class="st">"code"</span>] <span class="kw">in</span> discounts:</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>                        price <span class="op">*=</span> <span class="dv">1</span> <span class="op">-</span> discounts[order[<span class="st">"code"</span>]]</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                    total <span class="op">+=</span> price</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">else</span>:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                    <span class="bu">print</span>(<span class="ss">f"Not enough stock for </span><span class="sc">{</span>item[<span class="st">'sku'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>                <span class="bu">print</span>(<span class="ss">f"Unknown item </span><span class="sc">{</span>item[<span class="st">'sku'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> total <span class="op">&gt;</span> <span class="dv">0</span>:</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> order[<span class="st">"email"</span>]:</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>                <span class="bu">print</span>(<span class="ss">f"Emailing receipt for $</span><span class="sc">{</span>total<span class="sc">:.2f}</span><span class="ss"> to </span><span class="sc">{</span>order[<span class="st">'email'</span>]<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> total</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Your instinct, like mine, would be to block the review and write something like:</p>
+<blockquote class="blockquote">
+<p>This function feels overloaded and has heavy nesting, can we break a few things out so it’s cleaner?</p>
+</blockquote>
+<p>Yeah, I mean, sure, but… why? Previously, if you continue to pull this thread, it might look like this:</p>
+<ul>
+<li>Well, because the function is doing too many things, which if you want to be dogmatic, violates the single responsibility rule, but even without this named idea, it’s hard to follow, plus the nesting makes it difficult to read</li>
+<li>Ok, and why is that bad?</li>
+<li>Because later if we want to modify it, we have to untangle the mess and re-learn the logic since it is not clear</li>
+<li>Why is that bad?</li>
+<li>Because someone is going to waste time and potentially get it wrong</li>
+</ul>
+<p>And there it is. Because <em>someone</em> is going to read it and have a hard time.</p>
+<p>My claim is that nearly all of the clean code best practices boil down to “code should be easy to read, understand, and modify by <strong>humans</strong>, so we write with that in mind”. If you unpack any of the SOLID principles, most, if not all, of them come down to this. You can also argue it helps make things less error-prone, but I would argue that even <em>that</em> reduces further: why less error-prone? Because when a human is modifying it, they know what the small modular pieces are doing and they can use them in ways they understand without introducing regressions.</p>
+<p>Now with LLMs writing everything, a lot of what I would previously note in a PR feels completely moot. Exactly what we should be reviewing for now is still somewhat unclear to me (do we review the code manually at all?), but I would think it could be three things:</p>
+<ol type="1">
+<li>Are functions, modules, variables, etc. named in a way that an LLM can easily find and understand them?</li>
+<li>Is the code verifiable?</li>
+<li>Are there lots of tests for real cases we care about?</li>
+</ol>
+<p>The good news is that this seems to be relatively easily thrown into a system prompt; the bad news is it means we are going back and forth with agents now instead of actually coding or even reading code anymore.</p>
+<p>Concretely, I still skim the actual code for the chunks I know I want to see and any tricky spots where I know there will be complicated business logic. I spend more time building more robust tests, and also more time than before on initial prompts when starting big projects/changes. I set in place rules on repeating code, checking for existing logic, etc., and adhering to whatever principles I describe. For now it seems to be working, and it seems to be what others are doing too.</p>
+<p>Interestingly, I think Anthropic’s new language is proof that I am not alone in thinking about this. The fact that one of the main design points is verifiability is extremely interesting.</p>
+<hr>
+<p><em>AI use disclaimer: I wrote this myself except for the code snippet. I then used Claude to spell check and format.</em></p>
 
 
 </section>
