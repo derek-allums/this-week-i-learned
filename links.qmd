@@ -37,6 +37,20 @@ Here are the links to my various Stack Exchange profiles and some questions that
   - [Which definition of dimension came first?](https://math.stackexchange.com/questions/204901/which-definition-of-dimension-came-first)
   - [Does there exist a category in which there are no products or coproducts for reasons other than the category is too small?](https://math.stackexchange.com/questions/282744/does-there-exist-a-category-in-which-there-are-no-products-or-coproducts-for-rea)
 - [MathOverflow](https://mathoverflow.net/users/24268/derek-allums)
+  - [Proving a variety is not unirational](https://mathoverflow.net/questions/131086/proving-a-variety-is-not-unirational)
+- [Physics](https://physics.stackexchange.com/users/8829/derek-allums)
+  - [Eigenvalue of $L_z$](https://physics.stackexchange.com/questions/27899/eigenvalue-of-l-z)
+  - [Electric dipole transitions/expectation value of position](https://physics.stackexchange.com/questions/24243/electric-dipole-transitions-expectation-value-of-position)
+- [Travel](https://travel.stackexchange.com/users/2501/derek-allums)
+  - [How expensive is Belgium?](https://travel.stackexchange.com/questions/8456/how-expensive-is-belgium)
+  - [European countries "shut down" in August?](https://travel.stackexchange.com/questions/19188/european-countries-shut-down-in-august)
+  - [Getting around the UK by Train](https://travel.stackexchange.com/questions/18665/getting-around-the-uk-by-train)
+- [Psychology & Neuroscience](https://psychology.stackexchange.com/users/1190/derek-allums)
+  - [How do we get used to smells?](https://psychology.stackexchange.com/questions/1659/how-do-we-get-used-to-smells)
+- [Linguistics](https://linguistics.stackexchange.com/users/20439/derek-allums)
+- [English Language & Usage](https://english.stackexchange.com/users/24530/derek-allums)
+- [Stack Overflow](https://stackoverflow.com/users/3854980/derek-allums)
+- [TeX - LaTeX](https://tex.stackexchange.com/users/15013/derek-allums)
 
 ## Other
 
