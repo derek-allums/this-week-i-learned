@@ -69,6 +69,60 @@ Yeah, I mean, sure, but... why? Previously, if you continue to pull this thread,
 
 And there it is. Because *someone* is going to read it and have a hard time.
 
+## Another Example
+
+Here's an example of code that is superficially verbose and somewhat convoluted that a senior dev might call out if reviewing a few years ago. I think today, it's not so clear that it's "bad"; in fact, it may even be "good" (quotes because these are not well-defined terms anymore).
+
+```python
+from datetime import date
+from decimal import Decimal
+
+
+def calculate_order_total_after_applying_discount_code(
+    order_subtotal: Decimal,
+    discount_type: str,
+    discount_value: Decimal,
+    discount_expiration_date: date,
+    order_date: date,
+) -> Decimal:
+    """Calculate the order total after applying a single discount code.
+
+    Supported discount types:
+        - "percentage": discount_value is a percent from 0 to 100.
+        - "fixed_amount": discount_value is subtracted from the subtotal.
+
+    A discount code is still valid on its expiration date. The order total
+    never goes below zero, even if a fixed discount exceeds the subtotal.
+
+    Raises:
+        ValueError: If the subtotal or discount value is negative, the
+            discount code has expired, the percentage is above 100, or the
+            discount type is not supported.
+    """
+    if order_subtotal < 0:
+        raise ValueError(f"Order subtotal cannot be negative: {order_subtotal}")
+
+    if discount_value < 0:
+        raise ValueError(f"Discount value cannot be negative: {discount_value}")
+
+    if order_date > discount_expiration_date:
+        raise ValueError(f"Discount code expired on {discount_expiration_date}")
+
+    if discount_type == "percentage":
+        if discount_value > 100:
+            raise ValueError(f"Percentage cannot exceed 100: {discount_value}")
+        discount_amount = order_subtotal * discount_value / 100
+    elif discount_type == "fixed_amount":
+        discount_amount = min(discount_value, order_subtotal)
+    else:
+        raise ValueError(f"Unsupported discount type: {discount_type!r}")
+
+    order_total_after_discount = order_subtotal - discount_amount
+    return order_total_after_discount.quantize(Decimal("0.01"))
+```
+
+The reason I claim this may now be considered "good" code is that the function name is long but clear, as is the docstring (they are both easy to `grep` for LLMs), and the many cases/error handling might look clunky to us but, if we add nice unit tests, are totally reasonable.
+
 ## Who Is Clean Code For?
 
 My claim is that nearly all of the clean code best practices boil down to "code should be easy to read, understand, and modify by **humans**, so we write with that in mind". If you unpack any of the SOLID principles, most, if not all, of them come down to this. You can also argue it helps make things less error-prone, but I would argue that even *that* reduces further: why less error-prone? Because when a human is modifying it, they know what the small modular pieces are doing and they can use them in ways they understand without introducing regressions.
@@ -87,10 +141,14 @@ The good news is that this seems to be relatively easily thrown into a system pr
 
 Concretely, I still skim the actual code for the chunks I know I want to see and any tricky spots where I know there will be complicated business logic. I spend more time building more robust tests, and also more time than before on initial prompts when starting big projects/changes. I set in place rules on repeating code, checking for existing logic, etc., and adhering to whatever principles I describe. For now it seems to be working, and it seems to be what others are doing too.
 
+## Worth Noting: This Is About *Clean* Code, Not Necessarily *Optimal* Code
+
+I think one objection someone might have to all this is "well, ok, but I still want to review and see if the algorithms are correct/optimal", and I completely agree. This isn't really about that. And more to the point, I am increasingly convinced that if shown where to look, LLMs are going to be better at this than we are anyway; just look at the incredible progress they have made in coding challenges.
+
 ## Verifiability as a Design Goal
 
 Interestingly, I think Anthropic's new language, [Rattle](https://github.com/anthropics/rattle), is proof that I am not alone in thinking about this. The fact that one of the main design points is verifiability is extremely interesting.
 
 ---
 
-*AI use disclaimer: I wrote this myself except for the code snippet and section headings. I then used Claude to spell check and format.*
+*AI use disclaimer: I wrote this myself except for the code snippets and most of the section headings. I then used Claude to spell check and format.*

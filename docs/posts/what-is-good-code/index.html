@@ -158,9 +158,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
   <li><a href="#a-typical-code-review" id="toc-a-typical-code-review" class="nav-link" data-scroll-target="#a-typical-code-review">A Typical Code Review</a></li>
+  <li><a href="#another-example" id="toc-another-example" class="nav-link" data-scroll-target="#another-example">Another Example</a></li>
   <li><a href="#who-is-clean-code-for" id="toc-who-is-clean-code-for" class="nav-link" data-scroll-target="#who-is-clean-code-for">Who Is Clean Code For?</a></li>
   <li><a href="#what-should-we-review-for-now" id="toc-what-should-we-review-for-now" class="nav-link" data-scroll-target="#what-should-we-review-for-now">What Should We Review For Now?</a></li>
   <li><a href="#what-i-do-in-practice" id="toc-what-i-do-in-practice" class="nav-link" data-scroll-target="#what-i-do-in-practice">What I Do in Practice</a></li>
+  <li><a href="#worth-noting-this-is-about-clean-code-not-necessarily-optimal-code" id="toc-worth-noting-this-is-about-clean-code-not-necessarily-optimal-code" class="nav-link" data-scroll-target="#worth-noting-this-is-about-clean-code-not-necessarily-optimal-code">Worth Noting: This Is About <em>Clean</em> Code, Not Necessarily <em>Optimal</em> Code</a></li>
   <li><a href="#verifiability-as-a-design-goal" id="toc-verifiability-as-a-design-goal" class="nav-link" data-scroll-target="#verifiability-as-a-design-goal">Verifiability as a Design Goal</a></li>
   </ul>
 </nav>
@@ -251,6 +253,56 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <p>And there it is. Because <em>someone</em> is going to read it and have a hard time.</p>
 </section>
+<section id="another-example" class="level2">
+<h2 class="anchored" data-anchor-id="another-example">Another Example</h2>
+<p>Here’s an example of code that is superficially verbose and somewhat convoluted that a senior dev might call out if reviewing a few years ago. I think today, it’s not so clear that it’s “bad”; in fact, it may even be “good” (quotes because these are not well-defined terms anymore).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> datetime <span class="im">import</span> date</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> decimal <span class="im">import</span> Decimal</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> calculate_order_total_after_applying_discount_code(</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    order_subtotal: Decimal,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    discount_type: <span class="bu">str</span>,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    discount_value: Decimal,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    discount_expiration_date: date,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    order_date: date,</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>) <span class="op">-&gt;</span> Decimal:</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Calculate the order total after applying a single discount code.</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="co">    Supported discount types:</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">        - "percentage": discount_value is a percent from 0 to 100.</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="co">        - "fixed_amount": discount_value is subtracted from the subtotal.</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">    A discount code is still valid on its expiration date. The order total</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="co">    never goes below zero, even if a fixed discount exceeds the subtotal.</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="co">    Raises:</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="co">        ValueError: If the subtotal or discount value is negative, the</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co">            discount code has expired, the percentage is above 100, or the</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="co">            discount type is not supported.</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co">    """</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> order_subtotal <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Order subtotal cannot be negative: </span><span class="sc">{</span>order_subtotal<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> discount_value <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Discount value cannot be negative: </span><span class="sc">{</span>discount_value<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> order_date <span class="op">&gt;</span> discount_expiration_date:</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Discount code expired on </span><span class="sc">{</span>discount_expiration_date<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> discount_type <span class="op">==</span> <span class="st">"percentage"</span>:</span>
+<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> discount_value <span class="op">&gt;</span> <span class="dv">100</span>:</span>
+<span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Percentage cannot exceed 100: </span><span class="sc">{</span>discount_value<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a>        discount_amount <span class="op">=</span> order_subtotal <span class="op">*</span> discount_value <span class="op">/</span> <span class="dv">100</span></span>
+<span id="cb2-39"><a href="#cb2-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> discount_type <span class="op">==</span> <span class="st">"fixed_amount"</span>:</span>
+<span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a>        discount_amount <span class="op">=</span> <span class="bu">min</span>(discount_value, order_subtotal)</span>
+<span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a>        <span class="cf">raise</span> <span class="pp">ValueError</span>(<span class="ss">f"Unsupported discount type: </span><span class="sc">{</span>discount_type<span class="sc">!r}</span><span class="ss">"</span>)</span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a>    order_total_after_discount <span class="op">=</span> order_subtotal <span class="op">-</span> discount_amount</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> order_total_after_discount.quantize(Decimal(<span class="st">"0.01"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The reason I claim this may now be considered “good” code is that the function name is long but clear, as is the docstring (they are both easy to <code>grep</code> for LLMs), and the many cases/error handling might look clunky to us but, if we add nice unit tests, are totally reasonable.</p>
+</section>
 <section id="who-is-clean-code-for" class="level2">
 <h2 class="anchored" data-anchor-id="who-is-clean-code-for">Who Is Clean Code For?</h2>
 <p>My claim is that nearly all of the clean code best practices boil down to “code should be easy to read, understand, and modify by <strong>humans</strong>, so we write with that in mind”. If you unpack any of the SOLID principles, most, if not all, of them come down to this. You can also argue it helps make things less error-prone, but I would argue that even <em>that</em> reduces further: why less error-prone? Because when a human is modifying it, they know what the small modular pieces are doing and they can use them in ways they understand without introducing regressions.</p>
@@ -269,11 +321,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="what-i-do-in-practice">What I Do in Practice</h2>
 <p>Concretely, I still skim the actual code for the chunks I know I want to see and any tricky spots where I know there will be complicated business logic. I spend more time building more robust tests, and also more time than before on initial prompts when starting big projects/changes. I set in place rules on repeating code, checking for existing logic, etc., and adhering to whatever principles I describe. For now it seems to be working, and it seems to be what others are doing too.</p>
 </section>
+<section id="worth-noting-this-is-about-clean-code-not-necessarily-optimal-code" class="level2">
+<h2 class="anchored" data-anchor-id="worth-noting-this-is-about-clean-code-not-necessarily-optimal-code">Worth Noting: This Is About <em>Clean</em> Code, Not Necessarily <em>Optimal</em> Code</h2>
+<p>I think one objection someone might have to all this is “well, ok, but I still want to review and see if the algorithms are correct/optimal”, and I completely agree. This isn’t really about that. And more to the point, I am increasingly convinced that if shown where to look, LLMs are going to be better at this than we are anyway; just look at the incredible progress they have made in coding challenges.</p>
+</section>
 <section id="verifiability-as-a-design-goal" class="level2">
 <h2 class="anchored" data-anchor-id="verifiability-as-a-design-goal">Verifiability as a Design Goal</h2>
 <p>Interestingly, I think Anthropic’s new language, <a href="https://github.com/anthropics/rattle">Rattle</a>, is proof that I am not alone in thinking about this. The fact that one of the main design points is verifiability is extremely interesting.</p>
 <hr>
-<p><em>AI use disclaimer: I wrote this myself except for the code snippet and section headings. I then used Claude to spell check and format.</em></p>
+<p><em>AI use disclaimer: I wrote this myself except for the code snippets and most of the section headings. I then used Claude to spell check and format.</em></p>
 
 
 </section>
