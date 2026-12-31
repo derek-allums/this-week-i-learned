@@ -129,9 +129,9 @@ You could certainly add the `discount_type` application to a small helper method
 
 My claim is that nearly all of the clean code best practices boil down to "code should be easy to read, understand, and modify by **humans**, so we write with that in mind". If you unpack any of the SOLID principles, most, if not all, of them come down to this. You can also argue it helps make things less error-prone, but I would argue that even *that* reduces further: why less error-prone? Because when a human is modifying it, they know what the small modular pieces are doing and they can use them in ways they understand without introducing regressions.
 
-A counterpoint one might raise to this is: ok, sure, but short, simple-to-understand methods that do one thing and are well written are easier for LLMs to read as well. That is probably true. I guess there is probably some overlap between what is clean for humans and clean for LLMs, but the point of this post is that it's not really clear to me exactly what that overlap looks like.
+A counterpoint one might raise to this is: ok, sure, but short, simple-to-understand methods that do one thing and are well written are easier for LLMs to read as well. That is probably true. I guess there is surely some overlap between what is clean for humans and clean for LLMs, but the point of this post is that it's not really clear to me exactly what that overlap looks like.
 
-Also, how do you measure "easy" for LLMs? Token use? If we keep getting better, does it matter? That is, to take a contrarian view to the contrarian view: who cares if it's slightly harder for an LLM to read if I just let newer models rip through it? The slightly extra spend is worth the hours I'd spend reviewing and correcting line by line.
+Also, how do you measure "easy" for LLMs? Token use? Latency? If we keep improving models, does it matter? That is, to take a contrarian view to the contrarian view: who cares if it's slightly harder for an LLM to read if I just let newer models rip through it? The small extra spend is worth the hours I'd spend reviewing and correcting line by line.
 
 ## What Should We Review For Now?
 
