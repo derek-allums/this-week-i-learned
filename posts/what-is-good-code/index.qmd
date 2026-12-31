@@ -123,6 +123,8 @@ def calculate_order_total_after_applying_discount_code(
 
 The reason I claim this may now be considered "good" code is that the function name is long but clear, as is the docstring (they are both easy to `grep` for LLMs), and the many cases/error handling might look clunky to us but, if we add nice unit tests, are totally reasonable.
 
+You could certainly add the `discount_type` application to a small helper method, and you could make a few other minor superficial changes, but I would again argue this would only be useful to a human reader. So the claim is not that this method could not be improved for human readers; it's that it may not be the best use of time to do it since for a machine reader it is perfectly fine, assuming the business logic is correct, and for that, we just make sure we have really good unit tests (maybe TDD is coming back full circle after all...).
+
 ## Who Is Clean Code For?
 
 My claim is that nearly all of the clean code best practices boil down to "code should be easy to read, understand, and modify by **humans**, so we write with that in mind". If you unpack any of the SOLID principles, most, if not all, of them come down to this. You can also argue it helps make things less error-prone, but I would argue that even *that* reduces further: why less error-prone? Because when a human is modifying it, they know what the small modular pieces are doing and they can use them in ways they understand without introducing regressions.
